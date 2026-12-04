@@ -86,18 +86,19 @@ void umacboot(const struct rom_state *rs)
 
     console_init();
 
-    cprintf("uMacBoot - uClinux loader for the Macintosh Plus and SE\n");
+    cprintf("\nuMacBoot - uClinux loader for the Macintosh\n\n");
 
     cprintf("ROM %04x  MemTop %08x  BufPtr %08x\n", LM16(LM32(LM_ROMBASE) + 8), memtop, LM32(0x10c));
     cprintf("ScrnBase %08x  SysZone %08x  ApplZone %08x\n", LM32(LM_SCRNBASE), syszone, LM32(LM_APPLZONE));
     cprintf("HeapEnd %08x  bkLim(SysZone) %08x\n", LM32(LM_HEAPEND), syszone < memtop ? LM32(syszone) : 0);
     cprintf("ROM sp %08x  a5 %08x  sr %04x\n", rs->sp, rs->a5, rs->sr);
-    cprintf("d5 %08x  a0 %08x", rs->d5, rs->a0);
+    //cprintf("d5 %08x  a0 %08x", rs->d5, rs->a0);
     if (rs->a0 && rs->a0 < memtop && !(rs->a0 & 1))
         cprintf(" [%04x]", LM16(rs->a0));
     cprintf("\nloader %08x  stack %08x  SCSI id %d\n", (uint32_t) umacboot, (uint32_t) &local, id);
 
     /* block 0: driver descriptor map */
+    cprintf("\nDriver descriptor map\n");
     read_or_die(id, 0, blk, "the driver descriptor map");
     if (*(uint16_t *) blk != 0x4552)
         fatal("block 0 isn't a driver descriptor map (signature %04x)", *(uint16_t *) blk);
@@ -105,6 +106,7 @@ void umacboot(const struct rom_state *rs)
             *(uint16_t *) (blk + 22), *(uint16_t *) (blk + 24));
 
     /* the partition map */
+    cprintf("\nPartition map\n");
     read_or_die(id, 1, blk, "the partition map");
     if (*(uint16_t *) blk != 0x504d)
         fatal("block 1 isn't a partition map entry (signature %04x)", *(uint16_t *) blk);
@@ -132,6 +134,7 @@ void umacboot(const struct rom_state *rs)
     cprintf("boot partition: blocks %u..%u\n", boot_start, boot_start + boot_count - 1);
 
     /* its header */
+    cprintf("\nBoot header\n");
     read_or_die(id, boot_start, hdr, "the boot header");
     {
         struct umacboot_header *h = (struct umacboot_header *) hdr;
