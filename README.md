@@ -10,7 +10,13 @@ It has been tested on the Macintosh Plus, SE, and Classic.
 
 ## How to build
 
-You will need a C toolchain, Docker, and a POSIX compatible shell. The Docker image needed is built from the Dockerfile in the [uClinux-Macintosh](https://github.com/PlutoTramble/uclinux-mac-plus) repository.
+You will need a C toolchain, and may need a POSIX compatible shell.
+
+Dependencies:
+```
+m68k-elf-binutils
+m68k-elf-gcc
+```
 
 To build:
 ```bash
